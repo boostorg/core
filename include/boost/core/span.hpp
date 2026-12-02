@@ -15,9 +15,12 @@ Distributed under the Boost Software License, Version 1.0.
 #include <type_traits>
 
 // Suppress false-positive gcc-14+ warning [-Werror=dangling-reference]
-#if defined(__has_cpp_attribute) && __has_cpp_attribute(gnu::no_dangling)
-#  define BOOST_CORE_NO_DANGLING [[gnu::no_dangling]]
-#else
+#if defined(__has_cpp_attribute)
+#  if __has_cpp_attribute(gnu::no_dangling)
+#    define BOOST_CORE_NO_DANGLING [[gnu::no_dangling]]
+#  endif
+#endif
+#ifndef BOOST_CORE_NO_DANGLING
 #  define BOOST_CORE_NO_DANGLING
 #endif
 
