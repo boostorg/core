@@ -14,6 +14,13 @@ Distributed under the Boost Software License, Version 1.0.
 #include <iterator>
 #include <type_traits>
 
+// Suppress false-positive gcc-14+ warning [-Werror=dangling-reference]
+#if defined(__has_cpp_attribute) && __has_cpp_attribute(gnu::no_dangling)
+#  define BOOST_CORE_NO_DANGLING [[gnu::no_dangling]]
+#else
+#  define BOOST_CORE_NO_DANGLING
+#endif
+
 namespace boost {
 
 constexpr std::size_t dynamic_extent = static_cast<std::size_t>(-1);
@@ -163,7 +170,7 @@ struct span_bytes<T, boost::dynamic_extent> {
 } /* detail */
 
 template<class T, std::size_t E>
-class span {
+class BOOST_CORE_NO_DANGLING span {
 public:
     typedef T element_type;
     typedef typename std::remove_cv<T>::type value_type;
@@ -408,5 +415,7 @@ as_writable_bytes(span<T, E> s) noexcept
 #endif
 
 } /* boost */
+
+#undef BOOST_CORE_NO_DANGLING
 
 #endif
