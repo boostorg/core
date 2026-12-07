@@ -592,6 +592,15 @@ BOOST_CORE_POPCOUNT_CONSTEXPR inline int popcount_impl( boost::ulong_long_type x
     return __builtin_popcountll( x );
 }
 
+#if defined(__SIZEOF_INT128__)
+
+BOOST_CORE_POPCOUNT_CONSTEXPR inline int popcount_impl( __uint128_t x ) BOOST_NOEXCEPT
+{
+    return __builtin_popcountll( static_cast<boost::uint64_t>( x >> 64 ) ) + __builtin_popcountll( static_cast<boost::uint64_t>( x ) );
+}
+
+#endif
+
 } // namespace detail
 
 #undef BOOST_CORE_POPCOUNT_CONSTEXPR
@@ -599,7 +608,15 @@ BOOST_CORE_POPCOUNT_CONSTEXPR inline int popcount_impl( boost::ulong_long_type x
 template<class T>
 BOOST_CONSTEXPR int popcount( T x ) BOOST_NOEXCEPT
 {
+#if defined(__SIZEOF_INT128__)
+
+    BOOST_CORE_STATIC_ASSERT( ( std::numeric_limits<T>::is_integer && !std::numeric_limits<T>::is_signed ) || detail::is_same<T, __uint128_t>::value );
+
+#else
+
     BOOST_CORE_STATIC_ASSERT( std::numeric_limits<T>::is_integer && !std::numeric_limits<T>::is_signed );
+
+#endif
 
     return boost::core::detail::popcount_impl( x );
 }

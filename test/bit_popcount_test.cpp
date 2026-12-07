@@ -19,6 +19,20 @@ template<class T> void test_popcount( T x )
     BOOST_TEST_EQ( boost::core::popcount( x ), k ) || ( std::cerr << "x: " << +x << std::endl );
 }
 
+#if defined(__SIZEOF_INT128__)
+
+void test_popcount( __uint128_t x )
+{
+    typedef __uint128_t T;
+
+    int k = 0;
+    for( T y = x; y; y = static_cast<T>( y & (y - 1) ), ++k );
+
+    BOOST_TEST( boost::core::popcount( x ) == k ) || ( std::cerr << "x: " << static_cast<boost::uint64_t>( x >> 64 ) << ":" << static_cast<boost::uint64_t>( x ) << std::endl );
+}
+
+#endif
+
 int main()
 {
     {
@@ -27,6 +41,9 @@ int main()
         test_popcount( static_cast<unsigned int>( 0 ) );
         test_popcount( static_cast<unsigned long>( 0 ) );
         test_popcount( static_cast<boost::ulong_long_type>( 0 ) );
+#if defined(__SIZEOF_INT128__)
+        test_popcount( static_cast<__uint128_t>( 0 ) );
+#endif
     }
 
     boost::detail::splitmix64 rng;
@@ -41,6 +58,18 @@ int main()
         test_popcount( static_cast<unsigned long>( x ) );
         test_popcount( static_cast<boost::ulong_long_type>( x ) );
     }
+
+#if defined(__SIZEOF_INT128__)
+
+    for( int i = 0; i < 1000; ++i )
+    {
+        boost::uint64_t x1 = rng();
+        boost::uint64_t x2 = rng();
+
+        test_popcount( static_cast<__uint128_t>( x1 ) << 64 | x2 );
+    }
+
+#endif
 
     return boost::report_errors();
 }

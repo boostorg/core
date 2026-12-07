@@ -9,7 +9,7 @@
 
 [section Changes in 1.94.0]
 
-* Added support for 128 bit integer types to `byteswap`.
+* Added support for 128 bit integer types to `byteswap`, `popcount`.
 
 [endsect]
 
