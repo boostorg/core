@@ -798,12 +798,57 @@ BOOST_CXX14_CONSTEXPR inline boost::uint64_t bit_ceil_impl( boost::uint64_t x ) 
     return x;
 }
 
+#if defined(__SIZEOF_INT128__)
+
+BOOST_CXX14_CONSTEXPR inline __uint128_t bit_ceil_impl( __uint128_t x ) BOOST_NOEXCEPT
+{
+    if( x == 0 )
+    {
+        return 1;
+    }
+
+    --x;
+
+    x |= x >> 1;
+    x |= x >> 2;
+    x |= x >> 4;
+    x |= x >> 8;
+    x |= x >> 16;
+    x |= x >> 32;
+    x |= x >> 64;
+
+    ++x;
+
+    return x;
+}
+
+#endif
+
 } // namespace detail
 
 template<class T>
 BOOST_CXX14_CONSTEXPR T bit_ceil( T x ) BOOST_NOEXCEPT
 {
     BOOST_CORE_STATIC_ASSERT( detail::numeric_limits<T>::is_integer && !detail::numeric_limits<T>::is_signed );
+
+#if defined(__SIZEOF_INT128__)
+
+    BOOST_CORE_STATIC_ASSERT( sizeof(T) <= sizeof(__uint128_t) );
+
+    BOOST_IF_CONSTEXPR ( sizeof(T) <= sizeof(boost::uint32_t) )
+    {
+        return static_cast<T>( boost::core::detail::bit_ceil_impl( static_cast<boost::uint32_t>( x ) ) );
+    }
+    else BOOST_IF_CONSTEXPR ( sizeof(T) <= sizeof(boost::uint64_t) )
+    {
+        return static_cast<T>( boost::core::detail::bit_ceil_impl( static_cast<boost::uint64_t>( x ) ) );
+    }
+    else
+    {
+        return static_cast<T>( boost::core::detail::bit_ceil_impl( static_cast<__uint128_t>( x ) ) );
+    }
+
+#else
 
     BOOST_CORE_STATIC_ASSERT( sizeof(T) <= sizeof(boost::uint64_t) );
 
@@ -815,6 +860,8 @@ BOOST_CXX14_CONSTEXPR T bit_ceil( T x ) BOOST_NOEXCEPT
     {
         return static_cast<T>( boost::core::detail::bit_ceil_impl( static_cast<boost::uint64_t>( x ) ) );
     }
+
+#endif
 }
 
 // endian
