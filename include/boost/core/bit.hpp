@@ -148,6 +148,17 @@ BOOST_CONSTEXPR inline int countl_impl( boost::ulong_long_type x ) BOOST_NOEXCEP
     return x? __builtin_clzll( x ): detail::numeric_limits<boost::ulong_long_type>::digits;
 }
 
+#if defined(__SIZEOF_INT128__)
+
+BOOST_CONSTEXPR inline int countl_impl( __uint128_t x ) BOOST_NOEXCEPT
+{
+    return static_cast<boost::uint64_t>( x >> 64 ) != 0?
+        boost::core::detail::countl_impl( static_cast<boost::uint64_t>( x >> 64 ) ):
+        boost::core::detail::countl_impl( static_cast<boost::uint64_t>( x ) ) + 64;
+}
+
+#endif
+
 } // namespace detail
 
 template<class T>
