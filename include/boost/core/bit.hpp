@@ -610,7 +610,7 @@ BOOST_CONSTEXPR int popcount( T x ) BOOST_NOEXCEPT
 {
 #if defined(__SIZEOF_INT128__)
 
-    BOOST_CORE_STATIC_ASSERT( ( std::numeric_limits<T>::is_integer && !std::numeric_limits<T>::is_signed ) || detail::is_same<T, __uint128_t>::value );
+    BOOST_CORE_STATIC_ASSERT(( ( std::numeric_limits<T>::is_integer && !std::numeric_limits<T>::is_signed ) || detail::is_same<T, __uint128_t>::value ));
 
 #else
 
@@ -951,7 +951,7 @@ template<class T> BOOST_CXX14_CONSTEXPR T byteswap( T x ) BOOST_NOEXCEPT
 {
 #if defined(__SIZEOF_INT128__)
 
-    BOOST_CORE_STATIC_ASSERT( std::numeric_limits<T>::is_integer || detail::is_same<T, __int128_t>::value || detail::is_same<T, __uint128_t>::value );
+    BOOST_CORE_STATIC_ASSERT(( std::numeric_limits<T>::is_integer || detail::is_same<T, __int128_t>::value || detail::is_same<T, __uint128_t>::value ));
     BOOST_CORE_STATIC_ASSERT( sizeof(T) == sizeof(boost::uint8_t) || sizeof(T) == sizeof(boost::uint16_t) || sizeof(T) == sizeof(boost::uint32_t) || sizeof(T) == sizeof(boost::uint64_t) || sizeof(T) == sizeof(__uint128_t) );
 
 #else

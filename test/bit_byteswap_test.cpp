@@ -25,16 +25,16 @@ int main()
 #if defined(__SIZEOF_INT128__)
 
     {
-        __int128_t x = ( static_cast<__int128_t>( 0x0001020304050607 ) << 64 ) | 0x08090A0B0C0D0E0F;
-        __int128_t y = ( static_cast<__int128_t>( 0x0F0E0D0C0B0A0908 ) << 64 ) | 0x0706050403020100;
+        __int128_t x = static_cast<__int128_t>( 0x00010203 ) << 96 | static_cast<__int128_t>( 0x04050607 ) << 64 | static_cast<__int128_t>( 0x08090A0B ) << 32 | 0x0C0D0E0F;
+        __int128_t y = static_cast<__int128_t>( 0x0F0E0D0C ) << 96 | static_cast<__int128_t>( 0x0B0A0908 ) << 64 | static_cast<__int128_t>( 0x07060504 ) << 32 | 0x03020100;
 
         BOOST_TEST( boost::core::byteswap( x ) == y );
         BOOST_TEST( boost::core::byteswap( y ) == x );
     }
 
     {
-        __uint128_t x = ( static_cast<__uint128_t>( 0x0011223344556677 ) << 64 ) | 0x8899AABBCCDDEEFF;
-        __uint128_t y = ( static_cast<__uint128_t>( 0xFFEEDDCCBBAA9988 ) << 64 ) | 0x7766554433221100;
+        __uint128_t x = static_cast<__uint128_t>( 0x00112233u ) << 96 | static_cast<__uint128_t>( 0x44556677u ) << 64 | static_cast<__uint128_t>( 0x8899AABBu ) << 32 | 0xCCDDEEFFu;
+        __uint128_t y = static_cast<__uint128_t>( 0xFFEEDDCCu ) << 96 | static_cast<__uint128_t>( 0xBBAA9988u ) << 64 | static_cast<__uint128_t>( 0x77665544u ) << 32 | 0x33221100u;
 
         BOOST_TEST( boost::core::byteswap( x ) == y );
         BOOST_TEST( boost::core::byteswap( y ) == x );
