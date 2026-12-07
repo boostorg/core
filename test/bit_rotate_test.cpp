@@ -19,7 +19,7 @@ template<class T> void test_rotate( T x )
         BOOST_TEST_EQ( +boost::core::rotl( x, i ), +boost::core::rotr( x, -i ) );
         BOOST_TEST_EQ( +boost::core::rotl( x, -i ), +boost::core::rotr( x, i ) );
 
-        unsigned const width = std::numeric_limits<T>::digits;
+        unsigned const width = boost::core::detail::numeric_limits<T>::digits;
         unsigned r = static_cast<unsigned>( i ) & ( width - 1 );
 
         if( r == 0 )
@@ -34,6 +34,35 @@ template<class T> void test_rotate( T x )
         }
     }
 }
+
+#if defined(__SIZEOF_INT128__)
+
+void test_rotate( __uint128_t x )
+{
+    typedef __uint128_t T;
+
+    for( int i = 0; i < M; ++i )
+    {
+        BOOST_TEST( boost::core::rotl( x, i ) == boost::core::rotr( x, -i ) );
+        BOOST_TEST( boost::core::rotl( x, -i ) == boost::core::rotr( x, i ) );
+
+        unsigned const width = boost::core::detail::numeric_limits<T>::digits;
+        unsigned r = static_cast<unsigned>( i ) & ( width - 1 );
+
+        if( r == 0 )
+        {
+            BOOST_TEST( boost::core::rotl( x, i ) == x );
+            BOOST_TEST( boost::core::rotr( x, i ) == x );
+        }
+        else
+        {
+            BOOST_TEST( boost::core::rotl( x, i ) == static_cast<T>( (x << r) | (x >> (width - r)) ) );
+            BOOST_TEST( boost::core::rotr( x, i ) == static_cast<T>( (x >> r) | (x << (width - r)) ) );
+        }
+    }
+}
+
+#endif
 
 int main()
 {
@@ -127,6 +156,34 @@ int main()
         BOOST_TEST_EQ( +boost::core::rotr( x, 1 ), CONST64(0x44444444) );
     }
 
+#if defined(__SIZEOF_INT128__)
+
+#define CONST128(x) ((static_cast<__uint128_t>(CONST64(x)) << 64) + CONST64(x))
+
+    {
+        __uint128_t x = CONST128(0x11111111);
+
+        BOOST_TEST( boost::core::rotl( x, 1 ) == CONST128(0x22222222) );
+        BOOST_TEST( boost::core::rotr( x, 1 ) == CONST128(0x88888888) );
+
+        x = CONST128(0x22222222);
+
+        BOOST_TEST( boost::core::rotl( x, 1 ) == CONST128(0x44444444) );
+        BOOST_TEST( boost::core::rotr( x, 1 ) == CONST128(0x11111111) );
+
+        x = CONST128(0x44444444);
+
+        BOOST_TEST( boost::core::rotl( x, 1 ) == CONST128(0x88888888) );
+        BOOST_TEST( boost::core::rotr( x, 1 ) == CONST128(0x22222222) );
+
+        x = CONST128(0x88888888);
+
+        BOOST_TEST( boost::core::rotl( x, 1 ) == CONST128(0x11111111) );
+        BOOST_TEST( boost::core::rotr( x, 1 ) == CONST128(0x44444444) );
+    }
+
+#endif
+
     for( int i = -M; i <= M; ++i )
     {
         {
@@ -158,6 +215,16 @@ int main()
             BOOST_TEST_EQ( boost::core::rotl( x, i ), x );
             BOOST_TEST_EQ( boost::core::rotr( x, i ), x );
         }
+
+#if defined(__SIZEOF_INT128__)
+
+        {
+            __uint128_t x = 0;
+            BOOST_TEST( boost::core::rotl( x, i ) == x );
+            BOOST_TEST( boost::core::rotr( x, i ) == x );
+        }
+
+#endif
     }
 
     boost::detail::splitmix64 rng;
@@ -172,6 +239,18 @@ int main()
         test_rotate( static_cast<unsigned long>( x ) );
         test_rotate( static_cast<boost::ulong_long_type>( x ) );
     }
+
+#if defined(__SIZEOF_INT128__)
+
+    for( int i = 0; i < 1000; ++i )
+    {
+        boost::uint64_t x1 = rng();
+        boost::uint64_t x2 = rng();
+
+        test_rotate( static_cast<__uint128_t>( x1 ) << 64 | x2 );
+    }
+
+#endif
 
     return boost::report_errors();
 }
