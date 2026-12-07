@@ -16,7 +16,6 @@
 // https://www.boost.org/LICENSE_1_0.txt
 
 #include <boost/core/detail/static_assert.hpp>
-#include <boost/core/detail/is_same.hpp>
 #include <boost/config.hpp>
 #include <boost/cstdint.hpp>
 #include <limits>
@@ -90,6 +89,33 @@ To bit_cast( From const & from ) BOOST_NOEXCEPT
 
 #endif
 
+// detail::numeric_limits
+
+namespace detail
+{
+
+template<class T> struct numeric_limits: public std::numeric_limits<T> {};
+
+#if defined(__SIZEOF_INT128__)
+
+template<> struct numeric_limits<__int128_t>
+{
+    static const bool is_integer = true;
+    static const bool is_signed = true;
+    static const int digits = 128;
+};
+
+template<> struct numeric_limits<__uint128_t>
+{
+    static const bool is_integer = true;
+    static const bool is_signed = false;
+    static const int digits = 128;
+};
+
+#endif
+
+} // namespace detail
+
 // countl
 
 #if defined(__GNUC__) || defined(__clang__)
@@ -99,27 +125,27 @@ namespace detail
 
 BOOST_CONSTEXPR inline int countl_impl( unsigned char x ) BOOST_NOEXCEPT
 {
-    return x? __builtin_clz( x ) - ( std::numeric_limits<unsigned int>::digits - std::numeric_limits<unsigned char>::digits ): std::numeric_limits<unsigned char>::digits;
+    return x? __builtin_clz( x ) - ( detail::numeric_limits<unsigned int>::digits - detail::numeric_limits<unsigned char>::digits ): detail::numeric_limits<unsigned char>::digits;
 }
 
 BOOST_CONSTEXPR inline int countl_impl( unsigned short x ) BOOST_NOEXCEPT
 {
-    return x? __builtin_clz( x ) - ( std::numeric_limits<unsigned int>::digits - std::numeric_limits<unsigned short>::digits ): std::numeric_limits<unsigned short>::digits;
+    return x? __builtin_clz( x ) - ( detail::numeric_limits<unsigned int>::digits - detail::numeric_limits<unsigned short>::digits ): detail::numeric_limits<unsigned short>::digits;
 }
 
 BOOST_CONSTEXPR inline int countl_impl( unsigned int x ) BOOST_NOEXCEPT
 {
-    return x? __builtin_clz( x ): std::numeric_limits<unsigned int>::digits;
+    return x? __builtin_clz( x ): detail::numeric_limits<unsigned int>::digits;
 }
 
 BOOST_CONSTEXPR inline int countl_impl( unsigned long x ) BOOST_NOEXCEPT
 {
-    return x? __builtin_clzl( x ): std::numeric_limits<unsigned long>::digits;
+    return x? __builtin_clzl( x ): detail::numeric_limits<unsigned long>::digits;
 }
 
 BOOST_CONSTEXPR inline int countl_impl( boost::ulong_long_type x ) BOOST_NOEXCEPT
 {
-    return x? __builtin_clzll( x ): std::numeric_limits<boost::ulong_long_type>::digits;
+    return x? __builtin_clzll( x ): detail::numeric_limits<boost::ulong_long_type>::digits;
 }
 
 } // namespace detail
@@ -127,7 +153,7 @@ BOOST_CONSTEXPR inline int countl_impl( boost::ulong_long_type x ) BOOST_NOEXCEP
 template<class T>
 BOOST_CONSTEXPR int countl_zero( T x ) BOOST_NOEXCEPT
 {
-    BOOST_CORE_STATIC_ASSERT( std::numeric_limits<T>::is_integer && !std::numeric_limits<T>::is_signed );
+    BOOST_CORE_STATIC_ASSERT( detail::numeric_limits<T>::is_integer && !detail::numeric_limits<T>::is_signed );
 
     return boost::core::detail::countl_impl( x );
 }
@@ -297,7 +323,7 @@ inline int countl_impl( boost::uint64_t x ) BOOST_NOEXCEPT
 template<class T>
 BOOST_CXX14_CONSTEXPR int countl_zero( T x ) BOOST_NOEXCEPT
 {
-    BOOST_CORE_STATIC_ASSERT( std::numeric_limits<T>::is_integer && !std::numeric_limits<T>::is_signed );
+    BOOST_CORE_STATIC_ASSERT( detail::numeric_limits<T>::is_integer && !detail::numeric_limits<T>::is_signed );
 
     BOOST_CORE_STATIC_ASSERT( sizeof(T) == sizeof(boost::uint8_t) || sizeof(T) == sizeof(boost::uint16_t) || sizeof(T) == sizeof(boost::uint32_t) || sizeof(T) == sizeof(boost::uint64_t) );
 
@@ -324,7 +350,7 @@ BOOST_CXX14_CONSTEXPR int countl_zero( T x ) BOOST_NOEXCEPT
 template<class T>
 BOOST_CONSTEXPR int countl_one( T x ) BOOST_NOEXCEPT
 {
-    BOOST_CORE_STATIC_ASSERT( std::numeric_limits<T>::is_integer && !std::numeric_limits<T>::is_signed );
+    BOOST_CORE_STATIC_ASSERT( detail::numeric_limits<T>::is_integer && !detail::numeric_limits<T>::is_signed );
 
     return boost::core::countl_zero( static_cast<T>( ~x ) );
 }
@@ -338,27 +364,27 @@ namespace detail
 
 BOOST_CONSTEXPR inline int countr_impl( unsigned char x ) BOOST_NOEXCEPT
 {
-    return x? __builtin_ctz( x ): std::numeric_limits<unsigned char>::digits;
+    return x? __builtin_ctz( x ): detail::numeric_limits<unsigned char>::digits;
 }
 
 BOOST_CONSTEXPR inline int countr_impl( unsigned short x ) BOOST_NOEXCEPT
 {
-    return x? __builtin_ctz( x ): std::numeric_limits<unsigned short>::digits;
+    return x? __builtin_ctz( x ): detail::numeric_limits<unsigned short>::digits;
 }
 
 BOOST_CONSTEXPR inline int countr_impl( unsigned int x ) BOOST_NOEXCEPT
 {
-    return x? __builtin_ctz( x ): std::numeric_limits<unsigned int>::digits;
+    return x? __builtin_ctz( x ): detail::numeric_limits<unsigned int>::digits;
 }
 
 BOOST_CONSTEXPR inline int countr_impl( unsigned long x ) BOOST_NOEXCEPT
 {
-    return x? __builtin_ctzl( x ): std::numeric_limits<unsigned long>::digits;
+    return x? __builtin_ctzl( x ): detail::numeric_limits<unsigned long>::digits;
 }
 
 BOOST_CONSTEXPR inline int countr_impl( boost::ulong_long_type x ) BOOST_NOEXCEPT
 {
-    return x? __builtin_ctzll( x ): std::numeric_limits<boost::ulong_long_type>::digits;
+    return x? __builtin_ctzll( x ): detail::numeric_limits<boost::ulong_long_type>::digits;
 }
 
 } // namespace detail
@@ -366,7 +392,7 @@ BOOST_CONSTEXPR inline int countr_impl( boost::ulong_long_type x ) BOOST_NOEXCEP
 template<class T>
 BOOST_CONSTEXPR int countr_zero( T x ) BOOST_NOEXCEPT
 {
-    BOOST_CORE_STATIC_ASSERT( std::numeric_limits<T>::is_integer && !std::numeric_limits<T>::is_signed );
+    BOOST_CORE_STATIC_ASSERT( detail::numeric_limits<T>::is_integer && !detail::numeric_limits<T>::is_signed );
 
     return boost::core::detail::countr_impl( x );
 }
@@ -522,7 +548,7 @@ inline int countr_impl( boost::uint64_t x ) BOOST_NOEXCEPT
 template<class T>
 BOOST_CXX14_CONSTEXPR int countr_zero( T x ) BOOST_NOEXCEPT
 {
-    BOOST_CORE_STATIC_ASSERT( std::numeric_limits<T>::is_integer && !std::numeric_limits<T>::is_signed );
+    BOOST_CORE_STATIC_ASSERT( detail::numeric_limits<T>::is_integer && !detail::numeric_limits<T>::is_signed );
 
     BOOST_CORE_STATIC_ASSERT( sizeof(T) == sizeof(boost::uint8_t) || sizeof(T) == sizeof(boost::uint16_t) || sizeof(T) == sizeof(boost::uint32_t) || sizeof(T) == sizeof(boost::uint64_t) );
 
@@ -549,7 +575,7 @@ BOOST_CXX14_CONSTEXPR int countr_zero( T x ) BOOST_NOEXCEPT
 template<class T>
 BOOST_CONSTEXPR int countr_one( T x ) BOOST_NOEXCEPT
 {
-    BOOST_CORE_STATIC_ASSERT( std::numeric_limits<T>::is_integer && !std::numeric_limits<T>::is_signed );
+    BOOST_CORE_STATIC_ASSERT( detail::numeric_limits<T>::is_integer && !detail::numeric_limits<T>::is_signed );
 
     return boost::core::countr_zero( static_cast<T>( ~x ) );
 }
@@ -608,15 +634,7 @@ BOOST_CORE_POPCOUNT_CONSTEXPR inline int popcount_impl( __uint128_t x ) BOOST_NO
 template<class T>
 BOOST_CONSTEXPR int popcount( T x ) BOOST_NOEXCEPT
 {
-#if defined(__SIZEOF_INT128__)
-
-    BOOST_CORE_STATIC_ASSERT(( ( std::numeric_limits<T>::is_integer && !std::numeric_limits<T>::is_signed ) || detail::is_same<T, __uint128_t>::value ));
-
-#else
-
-    BOOST_CORE_STATIC_ASSERT( std::numeric_limits<T>::is_integer && !std::numeric_limits<T>::is_signed );
-
-#endif
+    BOOST_CORE_STATIC_ASSERT( detail::numeric_limits<T>::is_integer && !detail::numeric_limits<T>::is_signed );
 
     return boost::core::detail::popcount_impl( x );
 }
@@ -649,7 +667,7 @@ BOOST_CXX14_CONSTEXPR inline int popcount_impl( boost::uint64_t x ) BOOST_NOEXCE
 template<class T>
 BOOST_CXX14_CONSTEXPR int popcount( T x ) BOOST_NOEXCEPT
 {
-    BOOST_CORE_STATIC_ASSERT( std::numeric_limits<T>::is_integer && !std::numeric_limits<T>::is_signed );
+    BOOST_CORE_STATIC_ASSERT( detail::numeric_limits<T>::is_integer && !detail::numeric_limits<T>::is_signed );
 
     BOOST_CORE_STATIC_ASSERT( sizeof(T) <= sizeof(boost::uint64_t) );
 
@@ -670,18 +688,18 @@ BOOST_CXX14_CONSTEXPR int popcount( T x ) BOOST_NOEXCEPT
 template<class T>
 BOOST_CXX14_CONSTEXPR T rotl( T x, int s ) BOOST_NOEXCEPT
 {
-    BOOST_CORE_STATIC_ASSERT( std::numeric_limits<T>::is_integer && !std::numeric_limits<T>::is_signed );
+    BOOST_CORE_STATIC_ASSERT( detail::numeric_limits<T>::is_integer && !detail::numeric_limits<T>::is_signed );
 
-    unsigned const mask = std::numeric_limits<T>::digits - 1;
+    unsigned const mask = detail::numeric_limits<T>::digits - 1;
     return static_cast<T>( x << (static_cast<unsigned>( s ) & mask) | x >> (static_cast<unsigned>( -s ) & mask) );
 }
 
 template<class T>
 BOOST_CXX14_CONSTEXPR T rotr( T x, int s ) BOOST_NOEXCEPT
 {
-    BOOST_CORE_STATIC_ASSERT( std::numeric_limits<T>::is_integer && !std::numeric_limits<T>::is_signed );
+    BOOST_CORE_STATIC_ASSERT( detail::numeric_limits<T>::is_integer && !detail::numeric_limits<T>::is_signed );
 
-    unsigned const mask = std::numeric_limits<T>::digits - 1;
+    unsigned const mask = detail::numeric_limits<T>::digits - 1;
     return static_cast<T>( x >> (static_cast<unsigned>( s ) & mask) | x << (static_cast<unsigned>( -s ) & mask) );
 }
 
@@ -690,7 +708,7 @@ BOOST_CXX14_CONSTEXPR T rotr( T x, int s ) BOOST_NOEXCEPT
 template<class T>
 BOOST_CONSTEXPR bool has_single_bit( T x ) BOOST_NOEXCEPT
 {
-    BOOST_CORE_STATIC_ASSERT( std::numeric_limits<T>::is_integer && !std::numeric_limits<T>::is_signed );
+    BOOST_CORE_STATIC_ASSERT( detail::numeric_limits<T>::is_integer && !detail::numeric_limits<T>::is_signed );
 
     return x != 0 && ( x & ( x - 1 ) ) == 0;
 }
@@ -701,15 +719,15 @@ BOOST_CONSTEXPR bool has_single_bit( T x ) BOOST_NOEXCEPT
 template<class T>
 BOOST_CONSTEXPR int bit_width( T x ) BOOST_NOEXCEPT
 {
-    BOOST_CORE_STATIC_ASSERT( std::numeric_limits<T>::is_integer && !std::numeric_limits<T>::is_signed );
+    BOOST_CORE_STATIC_ASSERT( detail::numeric_limits<T>::is_integer && !detail::numeric_limits<T>::is_signed );
 
-    return std::numeric_limits<T>::digits - boost::core::countl_zero( x );
+    return detail::numeric_limits<T>::digits - boost::core::countl_zero( x );
 }
 
 template<class T>
 BOOST_CONSTEXPR T bit_floor( T x ) BOOST_NOEXCEPT
 {
-    BOOST_CORE_STATIC_ASSERT( std::numeric_limits<T>::is_integer && !std::numeric_limits<T>::is_signed );
+    BOOST_CORE_STATIC_ASSERT( detail::numeric_limits<T>::is_integer && !detail::numeric_limits<T>::is_signed );
 
     return x == 0? T(0): static_cast<T>( T(1) << ( boost::core::bit_width( x ) - 1 ) );
 }
@@ -763,7 +781,7 @@ BOOST_CXX14_CONSTEXPR inline boost::uint64_t bit_ceil_impl( boost::uint64_t x ) 
 template<class T>
 BOOST_CXX14_CONSTEXPR T bit_ceil( T x ) BOOST_NOEXCEPT
 {
-    BOOST_CORE_STATIC_ASSERT( std::numeric_limits<T>::is_integer && !std::numeric_limits<T>::is_signed );
+    BOOST_CORE_STATIC_ASSERT( detail::numeric_limits<T>::is_integer && !detail::numeric_limits<T>::is_signed );
 
     BOOST_CORE_STATIC_ASSERT( sizeof(T) <= sizeof(boost::uint64_t) );
 
@@ -949,14 +967,14 @@ BOOST_CXX14_CONSTEXPR inline __uint128_t byteswap_impl( __uint128_t x ) BOOST_NO
 
 template<class T> BOOST_CXX14_CONSTEXPR T byteswap( T x ) BOOST_NOEXCEPT
 {
+    BOOST_CORE_STATIC_ASSERT( detail::numeric_limits<T>::is_integer );
+
 #if defined(__SIZEOF_INT128__)
 
-    BOOST_CORE_STATIC_ASSERT(( std::numeric_limits<T>::is_integer || detail::is_same<T, __int128_t>::value || detail::is_same<T, __uint128_t>::value ));
     BOOST_CORE_STATIC_ASSERT( sizeof(T) == sizeof(boost::uint8_t) || sizeof(T) == sizeof(boost::uint16_t) || sizeof(T) == sizeof(boost::uint32_t) || sizeof(T) == sizeof(boost::uint64_t) || sizeof(T) == sizeof(__uint128_t) );
 
 #else
 
-    BOOST_CORE_STATIC_ASSERT( std::numeric_limits<T>::is_integer );
     BOOST_CORE_STATIC_ASSERT( sizeof(T) == sizeof(boost::uint8_t) || sizeof(T) == sizeof(boost::uint16_t) || sizeof(T) == sizeof(boost::uint32_t) || sizeof(T) == sizeof(boost::uint64_t) );
 
 #endif
