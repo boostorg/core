@@ -12,7 +12,7 @@
 
 template<class T> void test_width( T x )
 {
-    BOOST_TEST_EQ( boost::core::bit_width( x ), std::numeric_limits<T>::digits - boost::core::countl_zero( x ) );
+    BOOST_TEST_EQ( boost::core::bit_width( x ), boost::core::detail::numeric_limits<T>::digits - boost::core::countl_zero( x ) );
 }
 
 int main()
@@ -77,6 +77,25 @@ int main()
         }
     }
 
+#if defined(__SIZEOF_INT128__)
+
+    {
+        __uint128_t x = 0;
+
+        BOOST_TEST_EQ( boost::core::bit_width( x ), 0 );
+
+        x = 1;
+
+        for( int i = 0; i < 128; ++i, x <<= 1 )
+        {
+            BOOST_TEST_EQ( boost::core::bit_width( x ), i+1 );
+            BOOST_TEST_EQ( boost::core::bit_width( x | x >> 1 ), i+1 );
+            BOOST_TEST_EQ( boost::core::bit_width( x | x >> 2 ), i+1 );
+        }
+    }
+
+#endif
+
     boost::detail::splitmix64 rng;
 
     for( int i = 0; i < 1000; ++i )
@@ -89,6 +108,18 @@ int main()
         test_width( static_cast<unsigned long>( x ) );
         test_width( static_cast<boost::ulong_long_type>( x ) );
     }
+
+#if defined(__SIZEOF_INT128__)
+
+    for( int i = 0; i < 1000; ++i )
+    {
+        boost::uint64_t x1 = rng();
+        boost::uint64_t x2 = rng();
+
+        test_width( static_cast<__uint128_t>( x1 ) << 64 | x2 );
+    }
+
+#endif
 
     return boost::report_errors();
 }
