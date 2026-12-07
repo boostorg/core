@@ -26,14 +26,53 @@ template<class T> void test_bit_floor( T x )
     }
 }
 
+#if defined(__SIZEOF_INT128__)
+
+void test_bit_floor( __uint128_t x )
+{
+    typedef __uint128_t T;
+
+    T y = boost::core::bit_floor( x );
+
+    if( x == 0 )
+    {
+        BOOST_TEST( y == 0 );
+    }
+    else
+    {
+        BOOST_TEST( boost::core::has_single_bit( y ) );
+        BOOST_TEST( y <= x );
+        BOOST_TEST( y > ( x >> 1 ) );
+    }
+}
+
+#endif
+
+template<class T> void test_bit_floor2()
+{
+    test_bit_floor( static_cast<T>( 0 ) );
+
+    for( int i = 0; i < boost::core::detail::numeric_limits<T>::digits; ++i )
+    {
+        T x = static_cast<T>( T(1) << i );
+
+        test_bit_floor( x );
+        test_bit_floor( static_cast<T>( x | x >> 1 ) );
+        test_bit_floor( static_cast<T>( x | x >> 1 | x >> 2 ) );
+    }
+}
+
 int main()
 {
     {
-        test_bit_floor( static_cast<unsigned char>( 0 ) );
-        test_bit_floor( static_cast<unsigned short>( 0 ) );
-        test_bit_floor( static_cast<unsigned int>( 0 ) );
-        test_bit_floor( static_cast<unsigned long>( 0 ) );
-        test_bit_floor( static_cast<boost::ulong_long_type>( 0 ) );
+        test_bit_floor2<unsigned char>();
+        test_bit_floor2<unsigned short>();
+        test_bit_floor2<unsigned int>();
+        test_bit_floor2<unsigned long>();
+        test_bit_floor2<boost::ulong_long_type>();
+#if defined(__SIZEOF_INT128__)
+        test_bit_floor2<__uint128_t>();
+#endif
     }
 
     boost::detail::splitmix64 rng;
@@ -48,6 +87,19 @@ int main()
         test_bit_floor( static_cast<unsigned long>( x ) );
         test_bit_floor( static_cast<boost::ulong_long_type>( x ) );
     }
+
+#if defined(__SIZEOF_INT128__)
+
+    for( int i = 0; i < 1000; ++i )
+    {
+        boost::uint64_t x1 = rng();
+        boost::uint64_t x2 = rng();
+
+        test_bit_floor( static_cast<__uint128_t>( x1 ) );
+        test_bit_floor( static_cast<__uint128_t>( x1 ) << 64 | x2 );
+    }
+
+#endif
 
     return boost::report_errors();
 }
