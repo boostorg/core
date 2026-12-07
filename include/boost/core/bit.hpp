@@ -16,6 +16,7 @@
 // https://www.boost.org/LICENSE_1_0.txt
 
 #include <boost/core/detail/static_assert.hpp>
+#include <boost/core/detail/is_same.hpp>
 #include <boost/config.hpp>
 #include <boost/cstdint.hpp>
 #include <limits>
@@ -918,13 +919,30 @@ BOOST_CXX14_CONSTEXPR inline boost::uint64_t byteswap_impl( boost::uint64_t x ) 
 
 #endif
 
+#if defined(__SIZEOF_INT128__)
+
+BOOST_CXX14_CONSTEXPR inline __uint128_t byteswap_impl( __uint128_t x ) BOOST_NOEXCEPT
+{
+    return static_cast<__uint128_t>( byteswap_impl( static_cast<boost::uint64_t>( x ) ) ) << 64 | byteswap_impl( static_cast<boost::uint64_t>( x >> 64 ) );
+}
+
+#endif
+
 } // namespace detail
 
 template<class T> BOOST_CXX14_CONSTEXPR T byteswap( T x ) BOOST_NOEXCEPT
 {
-    BOOST_CORE_STATIC_ASSERT( std::numeric_limits<T>::is_integer );
+#if defined(__SIZEOF_INT128__)
 
+    BOOST_CORE_STATIC_ASSERT( std::numeric_limits<T>::is_integer || detail::is_same<T, __int128_t>::value || detail::is_same<T, __uint128_t>::value );
+    BOOST_CORE_STATIC_ASSERT( sizeof(T) == sizeof(boost::uint8_t) || sizeof(T) == sizeof(boost::uint16_t) || sizeof(T) == sizeof(boost::uint32_t) || sizeof(T) == sizeof(boost::uint64_t) || sizeof(T) == sizeof(__uint128_t) );
+
+#else
+
+    BOOST_CORE_STATIC_ASSERT( std::numeric_limits<T>::is_integer );
     BOOST_CORE_STATIC_ASSERT( sizeof(T) == sizeof(boost::uint8_t) || sizeof(T) == sizeof(boost::uint16_t) || sizeof(T) == sizeof(boost::uint32_t) || sizeof(T) == sizeof(boost::uint64_t) );
+
+#endif
 
     BOOST_IF_CONSTEXPR ( sizeof(T) == sizeof(boost::uint8_t) )
     {
@@ -938,6 +956,12 @@ template<class T> BOOST_CXX14_CONSTEXPR T byteswap( T x ) BOOST_NOEXCEPT
     {
         return static_cast<T>( boost::core::detail::byteswap_impl( static_cast<boost::uint32_t>( x ) ) );
     }
+#if defined(__SIZEOF_INT128__)
+    else BOOST_IF_CONSTEXPR ( sizeof(T) == sizeof(__uint128_t) )
+    {
+        return static_cast<T>( boost::core::detail::byteswap_impl( static_cast<__uint128_t>( x ) ) );
+    }
+#endif
     else
     {
         return static_cast<T>( boost::core::detail::byteswap_impl( static_cast<boost::uint64_t>( x ) ) );
