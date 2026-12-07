@@ -93,6 +93,29 @@ int main()
         }
     }
 
+#if defined(__SIZEOF_INT128__)
+
+    {
+        __uint128_t x = 0;
+
+        BOOST_TEST_EQ( boost::core::has_single_bit( x ), false );
+
+        x = 1;
+
+        BOOST_TEST_EQ( boost::core::has_single_bit( x ), true );
+
+        x = 2;
+
+        for( int i = 1; i < 128; ++i, x <<= 1 )
+        {
+            BOOST_TEST_EQ( boost::core::has_single_bit( x ), true );
+            BOOST_TEST_EQ( boost::core::has_single_bit( x | x >> 1 ), false );
+            BOOST_TEST_EQ( boost::core::has_single_bit( x | x >> 1 | x >> 2 ), false );
+        }
+    }
+
+#endif
+
     boost::detail::splitmix64 rng;
 
     for( int i = 0; i < 1000; ++i )
@@ -105,6 +128,18 @@ int main()
         test_single_bit( static_cast<unsigned long>( x ) );
         test_single_bit( static_cast<boost::ulong_long_type>( x ) );
     }
+
+#if defined(__SIZEOF_INT128__)
+
+    for( int i = 0; i < 1000; ++i )
+    {
+        boost::uint64_t x1 = rng();
+        boost::uint64_t x2 = rng();
+
+        test_single_bit( static_cast<__uint128_t>( x1 ) << 64 | x2 );
+    }
+
+#endif
 
     return boost::report_errors();
 }
